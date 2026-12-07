@@ -1,0 +1,108 @@
+pub const MIGRATIONS: &[&str] = &[
+    "CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        interface_id TEXT,
+        interface_name TEXT,
+        filter TEXT,
+        start_time INTEGER,
+        end_time INTEGER,
+        packet_count INTEGER DEFAULT 0,
+        byte_count INTEGER DEFAULT 0,
+        duration INTEGER DEFAULT 0,
+        status TEXT,
+        tags TEXT,
+        created_at INTEGER,
+        updated_at INTEGER
+    );",
+    "CREATE TABLE IF NOT EXISTS packets (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        number INTEGER,
+        timestamp INTEGER,
+        length INTEGER,
+        protocol TEXT,
+        source_ip TEXT,
+        destination_ip TEXT,
+        source_port INTEGER,
+        destination_port INTEGER,
+        severity TEXT,
+        info TEXT,
+        raw_data BLOB,
+        is_bookmarked INTEGER DEFAULT 0,
+        notes TEXT,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+    );",
+    "CREATE INDEX IF NOT EXISTS idx_packets_session ON packets(session_id);",
+    "CREATE INDEX IF NOT EXISTS idx_packets_timestamp ON packets(timestamp);",
+    "CREATE INDEX IF NOT EXISTS idx_packets_protocol ON packets(protocol);",
+    "CREATE INDEX IF NOT EXISTS idx_packets_severity ON packets(severity);",
+    "CREATE TABLE IF NOT EXISTS alerts (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        packet_id TEXT,
+        rule_id TEXT,
+        rule_name TEXT,
+        severity TEXT,
+        title TEXT,
+        description TEXT,
+        explanation TEXT,
+        source_ip TEXT,
+        destination_ip TEXT,
+        source_port INTEGER,
+        destination_port INTEGER,
+        protocol TEXT,
+        timestamp INTEGER,
+        suggested_action TEXT,
+        is_read INTEGER DEFAULT 0,
+        is_dismissed INTEGER DEFAULT 0,
+        metadata TEXT,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+    );",
+    "CREATE INDEX IF NOT EXISTS idx_alerts_session ON alerts(session_id);",
+    "CREATE INDEX IF NOT EXISTS idx_alerts_severity ON alerts(severity);",
+    "CREATE TABLE IF NOT EXISTS bookmarks (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        packet_id TEXT NOT NULL,
+        title TEXT,
+        description TEXT,
+        color TEXT,
+        created_at INTEGER,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+        FOREIGN KEY (packet_id) REFERENCES packets(id) ON DELETE CASCADE
+    );",
+    "CREATE TABLE IF NOT EXISTS notes (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        packet_id TEXT,
+        content TEXT,
+        tags TEXT,
+        created_at INTEGER,
+        updated_at INTEGER,
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+    );",
+    "CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT
+    );",
+    "CREATE TABLE IF NOT EXISTS app_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        theme TEXT DEFAULT 'dark',
+        reduced_motion INTEGER DEFAULT 0,
+        data_retention_days INTEGER DEFAULT 30,
+        export_directory TEXT DEFAULT '~/Documents/AegisCapture',
+        redact_by_default INTEGER DEFAULT 1,
+        auto_start_capture INTEGER DEFAULT 0,
+        show_packet_numbers INTEGER DEFAULT 1,
+        show_timestamp_format TEXT DEFAULT 'absolute',
+        max_packets_in_memory INTEGER DEFAULT 10000,
+        capture_buffer_size INTEGER DEFAULT 262144
+    );",
+    "INSERT OR IGNORE INTO app_settings (id) VALUES (1);",
+];
+
+pub fn get_all_migrations() -> Vec<&'static str> {
+    MIGRATIONS.to_vec()
+}

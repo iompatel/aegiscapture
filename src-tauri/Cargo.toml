@@ -1,0 +1,64 @@
+[package]
+name = "aegiscapture"
+version = "0.1.0"
+description = "Advanced Network Capturing Tool - AegisCapture"
+authors = ["AegisCapture Team"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.88"
+
+[lib]
+name = "aegiscapture_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri core
+tauri = { version = "2", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["full"] }
+
+# Packet capture and parsing
+pcap = "2"
+etherparse = "0.21"
+
+# Database
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Export formats
+csv = "1"
+
+# Logging. The `log` feature forwards tracing events to the `log` facade so
+# the Tauri log plugin captures them in the rotating file target.
+tracing = { version = "0.1", features = ["log"] }
+log = "0.4"
+
+# Utilities
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rand = "0.8"
+regex = "1"
+base64 = "0.22"
+
+[profile.release]
+codegen-units = 1
+lto = true
+panic = "abort"
+# Stripping proc-macro dylibs removes their exported
+# `__rustc_proc_macro_decls_*` entry point and breaks the build with E0463,
+# so dependencies keep their symbols while the app binary is stripped.
+strip = "debuginfo"
+
+[profile.release.package."*"]
+strip = "none"

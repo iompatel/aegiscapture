@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="bannerTitle bannerDesc" style="font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <title id="bannerTitle">AegisCapture — local-first network packet capture and analysis</title>
+  <desc id="bannerDesc">A dark banner with an animated radar shield and the AegisCapture wordmark.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#04070e"/>
+      <stop offset="0.55" stop-color="#081120"/>
+      <stop offset="1" stop-color="#051418"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.5" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="shimmer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sweepGrad" gradientUnits="userSpaceOnUse" x1="190" y1="160" x2="283" y2="104">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#22d3ee" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width="1" stroke-opacity="0.4"/>
+    </pattern>
+    <clipPath id="titleClip">
+      <text x="378" y="142" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="74" font-weight="800" letter-spacing="-2">AegisCapture</text>
+    </clipPath>
+  </defs>
+
+  <style>
+    .sweep { transform-box: view-box; transform-origin: 190px 160px; animation: spin 4.2s linear infinite; }
+    .pulse { transform-box: view-box; transform-origin: 190px 160px; animation: pulse 4s ease-out infinite; opacity: 0.2; }
+    .p2 { animation-delay: 2s; }
+    .blip { animation: blip 3.2s ease-in-out infinite; }
+    .b2 { animation-delay: 0.9s; }
+    .b3 { animation-delay: 1.7s; }
+    .shield { transform-box: view-box; transform-origin: 190px 160px; animation: breathe 5s ease-in-out infinite; }
+    .ecg { stroke-dasharray: 90; stroke-dashoffset: 0; animation: ecg 4s linear infinite; }
+    .scan { opacity: 0.35; animation: scan 7s linear infinite; }
+    .shimmer { animation: shimmer 5.5s ease-in-out 1.2s infinite; }
+    .tagline { clip-path: inset(0 100% 0 0); animation: reveal 1.8s steps(43, end) 0.5s forwards; }
+    .cursor { opacity: 0.8; animation: blink 1.1s step-end 2.4s infinite both; }
+    .dot { animation: dot 2.4s ease-in-out infinite; }
+    .d2 { animation-delay: 0.6s; }
+    .d3 { animation-delay: 1.2s; }
+    .particle { animation: float 6s ease-in-out infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0% { transform: scale(0.25); opacity: 0.55; } 100% { transform: scale(1.05); opacity: 0; } }
+    @keyframes blip { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
+    @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+    @keyframes ecg { 0% { stroke-dashoffset: 90; } 45%, 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -90; } }
+    @keyframes scan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(318px); opacity: 0; } }
+    @keyframes shimmer { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(1480px); } }
+    @keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+    @keyframes blink { 0%, 45% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); opacity: 0.25; } 50% { transform: translateY(-8px); opacity: 0.75; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sweep, .pulse, .blip, .shield, .ecg, .scan, .shimmer, .cursor, .dot, .particle { animation: none !important; }
+      .tagline { clip-path: none; animation: none !important; }
+    }
+  </style>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <ellipse cx="190" cy="160" rx="260" ry="190" fill="url(#glowCyan)"/>
+  <ellipse cx="980" cy="100" rx="340" ry="200" fill="url(#glowGreen)"/>
+  <rect width="1200" height="320" fill="url(#grid)" opacity="0.55"/>
+
+  <circle class="particle" cx="60" cy="42" r="1.5" fill="#67e8f9"/>
+  <circle class="particle" cx="332" cy="278" r="1.5" fill="#34d399" style="animation-delay: 1.4s"/>
+  <circle class="particle" cx="1004" cy="36" r="1.5" fill="#67e8f9" style="animation-delay: 2.1s"/>
+  <circle class="particle" cx="1126" cy="238" r="1.5" fill="#34d399" style="animation-delay: 0.8s"/>
+  <circle class="particle" cx="706" cy="24" r="1.5" fill="#67e8f9" style="animation-delay: 3.2s"/>
+
+  <path d="M28 28H68M28 28V68" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.35"/>
+  <path d="M1172 28H1132M1172 28V68" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.35"/>
+  <path d="M28 292H68M28 292V252" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.35"/>
+  <path d="M1172 292H1132M1172 292V252" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.35"/>
+
+  <g>
+    <circle cx="190" cy="160" r="118" fill="url(#glowCyan)"/>
+    <circle cx="190" cy="160" r="112" fill="none" stroke="#164e63" stroke-width="1"/>
+    <circle cx="190" cy="160" r="78" fill="none" stroke="#164e63" stroke-width="1" stroke-dasharray="2 6"/>
+    <circle cx="190" cy="160" r="44" fill="none" stroke="#164e63" stroke-width="1"/>
+    <path d="M78 160H302M190 48V272" stroke="#164e63" stroke-width="1" stroke-opacity="0.6"/>
+    <circle class="pulse" cx="190" cy="160" r="110" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+    <circle class="pulse p2" cx="190" cy="160" r="110" fill="none" stroke="#34d399" stroke-width="1.5"/>
+    <g class="sweep">
+      <path d="M190 160L190 52A108 108 0 0 1 283 104Z" fill="url(#sweepGrad)"/>
+    </g>
+    <circle class="blip b1" cx="224" cy="114" r="3" fill="#67e8f9"/>
+    <circle class="blip b2" cx="138" cy="184" r="2.5" fill="#34d399"/>
+    <circle class="blip b3" cx="248" cy="212" r="2" fill="#67e8f9"/>
+    <g class="shield">
+      <path d="M190 106L230 125V164C230 190 212 208 190 217C168 208 150 190 150 164V125Z" fill="#07111f" stroke="url(#shieldGrad)" stroke-width="2.5"/>
+      <path d="M190 118L220 132V163C220 182 206 197 190 204C174 197 160 182 160 163V132Z" fill="none" stroke="#22d3ee" stroke-opacity="0.25" stroke-width="1"/>
+      <path class="ecg" d="M170 161H181L186 148L194 175L200 161H210" fill="none" stroke="url(#shieldGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g clip-path="url(#titleClip)">
+    <text x="378" y="142" font-size="74" font-weight="800" letter-spacing="-2" fill="url(#titleGrad)">AegisCapture</text>
+    <rect class="shimmer" x="-260" y="66" width="180" height="94" fill="url(#shimmer)"/>
+  </g>
+
+  <g class="tagline">
+    <text x="380" y="188" font-size="20" fill="#94a3b8" letter-spacing="0.2" textLength="470" lengthAdjust="spacing">See your network. Understand every signal.</text>
+  </g>
+  <rect class="cursor" x="858" y="172" width="2.5" height="20" rx="1" fill="#22d3ee"/>
+
+  <g font-size="13" font-weight="600">
+    <g>
+      <rect x="380" y="222" width="104" height="32" rx="16" fill="#0b1626" stroke="#1e3a4a"/>
+      <circle class="dot" cx="398" cy="238" r="3" fill="#34d399"/>
+      <text x="410" y="243" fill="#cbd5e1">Local-first</text>
+    </g>
+    <g>
+      <rect x="494" y="222" width="104" height="32" rx="16" fill="#0b1626" stroke="#1e3a4a"/>
+      <circle class="dot d2" cx="512" cy="238" r="3" fill="#22d3ee"/>
+      <text x="524" y="243" fill="#cbd5e1">Zero cloud</text>
+    </g>
+    <g>
+      <rect x="608" y="222" width="116" height="32" rx="16" fill="#0b1626" stroke="#1e3a4a"/>
+      <circle class="dot d3" cx="626" cy="238" r="3" fill="#22d3ee"/>
+      <text x="638" y="243" fill="#cbd5e1">Live capture</text>
+    </g>
+    <g>
+      <rect x="734" y="222" width="116" height="32" rx="16" fill="#0b1626" stroke="#1e3a4a"/>
+      <circle class="dot" cx="752" cy="238" r="3" fill="#34d399"/>
+      <text x="764" y="243" fill="#cbd5e1">PCAP import</text>
+    </g>
+  </g>
+
+  <text x="1172" y="304" text-anchor="end" font-size="12" fill="#475569" letter-spacing="1">v0.1.0 · MIT</text>
+  <rect class="scan" x="0" y="0" width="1200" height="2" fill="url(#scanGrad)"/>
+  <rect x="0" y="317" width="1200" height="3" fill="url(#titleGrad)" opacity="0.35"/>
+</svg>
