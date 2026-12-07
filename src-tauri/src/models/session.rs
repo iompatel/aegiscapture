@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Local, Utc};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -28,7 +28,9 @@ impl CaptureSession {
         let now = Utc::now();
         Self {
             id: Uuid::new_v4().to_string(),
-            name: format!("Session {}", now.format("%Y-%m-%d %H:%M")),
+            // Display label only; the UI renders `start_time` in local time,
+            // so naming it in UTC would show two clocks for one session.
+            name: format!("Session {}", Local::now().format("%Y-%m-%d %H:%M")),
             description: String::new(),
             interface_id,
             interface_name,

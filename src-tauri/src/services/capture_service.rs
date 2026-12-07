@@ -114,6 +114,13 @@ impl CaptureService {
             }
         };
 
+        // `packets.session_id` is a foreign key, so the session row must exist
+        // before the capture thread flushes its first batch.
+        if let Err(e) = self.storage.save_session(&session) {
+            self.capture_manager.stop_session();
+            return Err(format!("Failed to persist capture session: {}", e));
+        }
+
         let app_for_thread = app.clone();
         let session_id = session.id.clone();
         let session_interface = interface_name.clone();
@@ -214,6 +221,13 @@ impl CaptureService {
         self.mock_active.store(true, Ordering::SeqCst);
         self.packets.lock().unwrap().clear();
         self.alert_engine.clear();
+
+        // Same foreign-key ordering requirement as `start_capture`.
+        if let Err(e) = self.storage.save_session(&session) {
+            self.capture_manager.stop_session();
+            self.mock_active.store(false, Ordering::SeqCst);
+            return Err(format!("Failed to persist capture session: {}", e));
+        }
 
         let app_for_thread = app.clone();
         let session_id = session.id.clone();

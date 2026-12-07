@@ -70,8 +70,25 @@ impl Storage {
     pub fn save_session(&self, session: &CaptureSession) -> Result<(), rusqlite::Error> {
         let conn = self.conn.lock().unwrap();
         conn.execute(
-            "INSERT OR REPLACE INTO sessions (id, name, description, interface_id, interface_name, filter, start_time, end_time, packet_count, byte_count, duration, status, tags, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+            // Must be an UPDATE on conflict, not INSERT OR REPLACE: replacing
+            // the row fires ON DELETE CASCADE and wipes the session's packets.
+            "INSERT INTO sessions (id, name, description, interface_id, interface_name, filter, start_time, end_time, packet_count, byte_count, duration, status, tags, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+             ON CONFLICT(id) DO UPDATE SET
+               name = excluded.name,
+               description = excluded.description,
+               interface_id = excluded.interface_id,
+               interface_name = excluded.interface_name,
+               filter = excluded.filter,
+               start_time = excluded.start_time,
+               end_time = excluded.end_time,
+               packet_count = excluded.packet_count,
+               byte_count = excluded.byte_count,
+               duration = excluded.duration,
+               status = excluded.status,
+               tags = excluded.tags,
+               created_at = excluded.created_at,
+               updated_at = excluded.updated_at",
             params![
                 session.id, session.name, session.description,
                 session.interface_id, session.interface_name, session.filter,
@@ -629,5 +646,21 @@ mod tests {
         for suffix in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{}", db, suffix));
         }
+    }
+
+    #[test]
+    fn resaving_a_session_does_not_delete_its_packets() {
+        let storage = Storage::in_memory().unwrap();
+        let session = CaptureSession::new("mock".into(), "Simulated Traffic".into(), String::new());
+        storage.save_session(&session).unwrap();
+
+        let packet = Packet::new(session.id.clone(), 1, vec![0u8; 60], "mock".into());
+        storage.save_packets_batch(&[packet]).unwrap();
+
+        // Stopping a capture re-saves the session with final counters.
+        // Replacing the row would cascade-delete every packet.
+        storage.save_session(&session).unwrap();
+
+        assert_eq!(storage.get_packets(&session.id, 0, 10).len(), 1);
     }
 }
