@@ -206,9 +206,11 @@ The test suite covers redaction, CSV/JSON export, stream reconstruction, convers
 - **CI** (`.github/workflows/ci.yml`) runs on every push and pull request to `main`: typecheck, lint, frontend tests, production build, Rust tests, and clippy with `-D warnings`.
 - **Release** (`.github/workflows/release.yml`) runs on tags matching `v*`: it builds macOS (universal), Linux, and Windows bundles and opens a **draft** GitHub Release for review.
 
+What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
+
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 macOS builds are ad-hoc signed. For a warning-free public release, configure a Developer ID certificate and notarization credentials (`APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`). Windows CI installs the Npcap SDK for `wpcap.lib`; users still install the Npcap driver at runtime.

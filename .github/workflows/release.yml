@@ -68,6 +68,8 @@ jobs:
           releaseBody: |
             Download the installer for your platform below.
 
+            See [CHANGELOG.md](https://github.com/iompatel/aegiscapture/blob/main/CHANGELOG.md) for what changed.
+
             - **macOS:** the build is ad-hoc signed, so right-click → Open the first time.
             - **Windows:** install [Npcap](https://npcap.com/) (WinPcap API-compatible mode) for live capture.
             - **Linux:** install `libpcap0.8` if it is not already present.
