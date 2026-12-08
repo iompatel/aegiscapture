@@ -56,6 +56,7 @@ export function SettingsPage() {
               <div className="flex items-center gap-3">
                 <Input
                   type="number"
+                  aria-label="Data retention in days"
                   value={settings.dataRetentionDays}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => settings.setDataRetentionDays(Number(e.target.value))}
                   className="w-24"
@@ -70,6 +71,7 @@ export function SettingsPage() {
               <div className="flex items-center gap-3">
                 <Input
                   type="number"
+                  aria-label="Maximum packets kept in memory"
                   value={settings.maxPacketsInMemory}
                   onChange={(e) => settings.setMaxPacketsInMemory(Number((e.target as HTMLInputElement).value))}
                   className="w-32"
@@ -92,7 +94,7 @@ export function SettingsPage() {
 
           {/* Export */}
           <SettingsSection icon={FolderOpen} title="Export" delay={0.15}>
-            <SettingsRow label="Redact Sensitive Data" description="Automatically redact sensitive info in exports">
+            <SettingsRow label="Redact Sensitive Data" description="Automatically redact sensitive info in CSV and JSON exports">
               <Toggle checked={settings.redactByDefault} onCheckedChange={settings.setRedactByDefault} />
             </SettingsRow>
           </SettingsSection>
@@ -130,12 +132,12 @@ export function SettingsPage() {
                 Privacy Statement
               </h4>
               <p className="text-sm text-text-secondary leading-relaxed">
-                AegisCapture is designed with privacy at its core. All packet data, alerts, sessions,
-                and analyst notes are stored locally on your device in a SQLite database.
+                AegisCapture keeps packet data, alerts, sessions, and analyst notes in a local
+                SQLite database on your device.
               </p>
               <ul className="text-sm text-text-secondary space-y-1.5 mt-2">
                 <li>• No data is ever uploaded to any cloud service</li>
-                <li>• Sensitive payload content is redacted by default in exports</li>
+                <li>• Sensitive fields are redacted by default in CSV and JSON exports</li>
                 <li>• Capture requires explicit interface selection and authorization</li>
                 <li>• Data retention is configurable and can be cleared at any time</li>
                 <li>• The application operates entirely offline</li>

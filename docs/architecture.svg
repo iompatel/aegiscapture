@@ -372,5 +372,5 @@
   <text x="1050" y="1160" font-size="9" fill="#ccc">• Lazy-loaded feature pages</text>
 
   <!-- Footer -->
-  <text x="700" y="1195" text-anchor="middle" font-size="10" fill="#6b7280">AegisCapture - Built with Tauri v2, React, TypeScript, Rust | Privacy-First Network Analysis</text>
+  <text x="700" y="1195" text-anchor="middle" font-size="10" fill="#6b7280">AegisCapture - Built with Tauri v2, React, TypeScript, Rust | Local network analysis</text>
 </svg>

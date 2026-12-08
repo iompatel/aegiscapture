@@ -141,5 +141,7 @@ stops. Migrations are an append-only array, applied once and recorded.
 - Once the in-memory cap is reached, the buffer trims with `Vec::remove(0)`,
   which is O(n) per packet. Fine at desktop rates, a scaling limit at very high
   packet rates.
+- Exports build the whole file in memory, so exporting a very large session
+  needs comparable RAM. Imports are capped at 256 MB for the same reason.
 - The UI is not sandboxed beyond Tauri's capability model; it is a desktop app,
   not a browser.

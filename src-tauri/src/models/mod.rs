@@ -97,6 +97,18 @@ impl Default for AppSettings {
     }
 }
 
+impl AppSettings {
+    /// Clamp values that reach the capture loop or the retention job. A zero
+    /// packet cap made `Vec::remove(0)` panic on an empty buffer, and a zero
+    /// retention window is meaningless to the user.
+    pub fn sanitized(mut self) -> Self {
+        self.data_retention_days = self.data_retention_days.clamp(1, 3650);
+        self.max_packets_in_memory = self.max_packets_in_memory.clamp(100, 1_000_000);
+        self.capture_buffer_size = self.capture_buffer_size.clamp(65_536, 16 * 1024 * 1024);
+        self
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AlertThresholds {
@@ -192,4 +204,34 @@ pub struct AlertStats {
     pub medium: u32,
     pub low: u32,
     pub info: u32,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_are_clamped_to_safe_ranges() {
+        let low = AppSettings {
+            data_retention_days: 0,
+            max_packets_in_memory: 0,
+            capture_buffer_size: 0,
+            ..Default::default()
+        }
+        .sanitized();
+        assert_eq!(low.data_retention_days, 1);
+        assert_eq!(low.max_packets_in_memory, 100);
+        assert_eq!(low.capture_buffer_size, 65_536);
+
+        let high = AppSettings {
+            data_retention_days: u32::MAX,
+            max_packets_in_memory: u32::MAX,
+            capture_buffer_size: u32::MAX,
+            ..Default::default()
+        }
+        .sanitized();
+        assert_eq!(high.data_retention_days, 3650);
+        assert_eq!(high.max_packets_in_memory, 1_000_000);
+        assert_eq!(high.capture_buffer_size, 16 * 1024 * 1024);
+    }
 }

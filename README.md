@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="AegisCapture — local-first network packet capture and analysis" width="100%">
+  <img src="assets/banner.svg" alt="AegisCapture: local network packet capture and analysis" width="100%">
 </p>
 
 <p align="center">
@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <strong>See your network. Understand every signal.</strong><br>
-  A local-first packet capture and analysis desktop app for macOS, Linux, and Windows.<br>
-  No account. No cloud. No telemetry. Your packets stay on your machine.
+  <strong>Packet capture that stays on your machine.</strong><br>
+  A desktop app for capturing and analyzing traffic on macOS, Linux, and Windows.<br>
+  It runs offline: captures go into a local SQLite database, and there is no account, cloud sync, or telemetry.
 </p>
 
 <p align="center">
@@ -35,17 +35,9 @@
 
 **AegisCapture** is a desktop tool for capturing and understanding traffic on a network you own or are authorized to monitor. It captures live packets from a local interface, decodes the common layers, groups traffic into conversations, and keeps the evidence in a local SQLite database.
 
-It is built for network engineers, security analysts, students, and developers who want a focused offline workflow. The UI is React + TypeScript; capture, parsing, storage, and export are Rust on top of Tauri v2. The two halves talk over Tauri IPC — there is no HTTP server, no account, and no remote backend.
+It is built for network engineers, security analysts, students, and developers who want a focused offline workflow. The UI is React + TypeScript; capture, parsing, storage, and export are Rust on top of Tauri v2. The two halves talk over Tauri IPC. There is no HTTP server and no remote backend.
 
-AegisCapture is intentionally **not** a Wireshark replacement. It covers the protocols and workflows that matter for quick triage, and it is honest about today's limits: classic Ethernet `.pcap` import only, and Follow Stream merges packets in capture order. See the [roadmap](#roadmap) for what is next.
-
-| | |
-|---|---|
-| **Local by design** | Sessions, packets, alerts, and notes stay on disk. There is no telemetry or cloud sync. |
-| **Transparent detection** | Rule-based alerts you can read and reason about — no black-box scoring. |
-| **Evidence-ready** | Saved sessions, alert export, and JSON/CSV export with redaction. |
-| **Demo without root** | Mock Mode generates realistic traffic for demos, screenshots, and UI work. |
-| **Cross-platform** | Tauri v2 bundles for macOS, Linux, and Windows. |
+It does not try to replace Wireshark. It covers the protocols and workflows needed for quick triage. Today it imports classic Ethernet `.pcap` files only, and Follow Stream merges packets in capture order. See the [roadmap](#roadmap) for what is next.
 
 ## Features
 
@@ -59,10 +51,8 @@ AegisCapture is intentionally **not** a Wireshark replacement. It covers the pro
 | **Alert workflow** | Jumps from an alert to the packet that triggered it, and exports alerts for a report. |
 | **Dashboard** | Bandwidth charts, protocol mix, top talkers, active connections, DNS queries, and alert summaries. |
 | **Sessions and reports** | Save, reopen, and export sessions; generate incident reports. |
-| **Privacy controls** | Redacts IPs, emails, credentials, card numbers, and SSNs in exports by default. |
+| **Privacy controls** | Redacts IPs, emails, credentials, card numbers, and SSNs in CSV and JSON exports by default. |
 | **Mock Mode** | Simulated TCP, UDP, DNS, HTTP, HTTPS, and ICMP traffic for demos and development. |
-
-> **Scope today:** classic Ethernet `.pcap` import (not PCAPNG), and Follow Stream merges packets in capture order. Out-of-order reassembly and PCAPNG are on the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -117,7 +107,7 @@ npm install
 npm run tauri dev
 ```
 
-Start with **Mock Mode** — it needs no capture privileges. To capture real traffic, see [Capture permissions](#capture-permissions).
+Start with **Mock Mode**, which needs no capture privileges. To capture real traffic, see [Capture permissions](#capture-permissions).
 
 ### Platform dependencies
 
@@ -239,7 +229,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 cd src-tauri && cargo test
 ```
 
-Keep the local-first and privacy constraints intact: no telemetry, no cloud dependency, and redaction on by default.
+Keep the privacy constraints intact: no telemetry, no cloud dependency, and redaction on by default.
 
 ## License
 
@@ -254,7 +244,3 @@ MIT — see [LICENSE](LICENSE).
 - [shadcn/ui](https://ui.shadcn.com) — component patterns
 - [Framer Motion](https://www.framer.com/motion) — animation
 - [Lucide](https://lucide.dev) — icons
-
----
-
-<p align="center"><sub>Built with privacy at its core. Your packets stay yours.</sub></p>

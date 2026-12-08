@@ -19,6 +19,7 @@ impl Storage {
             conn: Arc::new(Mutex::new(conn)),
         };
         storage.run_migrations()?;
+        restrict_db_permissions(db_path);
         Ok(storage)
     }
 
@@ -526,6 +527,26 @@ impl Storage {
         Ok(())
     }
 }
+
+/// Captured traffic can contain credentials and payloads. SQLite creates the
+/// database (and its WAL sidecars) with the default umask, which is
+/// world-readable on many Linux setups, so tighten them to owner-only.
+#[cfg(unix)]
+fn restrict_db_permissions(db_path: &str) {
+    use std::os::unix::fs::PermissionsExt;
+
+    for suffix in ["", "-wal", "-shm"] {
+        let path = format!("{}{}", db_path, suffix);
+        if let Ok(metadata) = std::fs::metadata(&path) {
+            let mut permissions = metadata.permissions();
+            permissions.set_mode(0o600);
+            let _ = std::fs::set_permissions(&path, permissions);
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn restrict_db_permissions(_db_path: &str) {}
 
 fn session_from_row(row: &rusqlite::Row) -> rusqlite::Result<CaptureSession> {
     Ok(CaptureSession {

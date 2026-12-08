@@ -15,6 +15,10 @@ use crate::storage::Storage;
 /// Batching thresholds for the SQLite writer.
 const BATCH_SIZE: usize = 256;
 const BATCH_INTERVAL_MS: u64 = 1000;
+/// A capture file is read fully into memory (and each packet is base64-encoded
+/// for storage), so cap it well below available RAM. Larger files belong in a
+/// streaming tool; accepting them here would just exhaust memory.
+const MAX_IMPORT_BYTES: u64 = 256 * 1024 * 1024;
 
 /// Key/value key under which the alert rules are persisted.
 const ALERT_RULES_KEY: &str = "alert_rules";
@@ -42,7 +46,9 @@ impl CaptureService {
     pub fn new(db_path: &str) -> Result<Self, String> {
         let storage = Storage::new(db_path)
             .map_err(|e| format!("Failed to open database at {}: {}", db_path, e))?;
-        let settings = Arc::new(Mutex::new(storage.get_settings()));
+        // Sanitize on load too: a database written by an older build can hold
+        // values that would otherwise reach the capture loop unclamped.
+        let settings = Arc::new(Mutex::new(storage.get_settings().sanitized()));
         let sessions = Arc::new(Mutex::new(storage.get_sessions()));
         let alert_engine = Arc::new(AlertEngine::new());
 
@@ -382,6 +388,19 @@ impl CaptureService {
     /// record through the normal parser so the session behaves exactly like a
     /// captured one (flows, alerts-ready packets, exports).
     pub fn import_pcap(&self, file_path: &str) -> Result<CaptureSession, String> {
+        // Reject directories, FIFOs and oversized files before reading.
+        let metadata = std::fs::metadata(file_path)
+            .map_err(|e| format!("Failed to read {}: {}", file_path, e))?;
+        if !metadata.is_file() {
+            return Err(format!("{} is not a regular file", file_path));
+        }
+        if metadata.len() > MAX_IMPORT_BYTES {
+            return Err(format!(
+                "Capture file is too large ({} MB). The limit is {} MB.",
+                metadata.len() / (1024 * 1024),
+                MAX_IMPORT_BYTES / (1024 * 1024)
+            ));
+        }
         let data = std::fs::read(file_path)
             .map_err(|e| format!("Failed to read {}: {}", file_path, e))?;
         let file_stem = std::path::Path::new(file_path)
@@ -509,8 +528,9 @@ impl CaptureService {
     }
 
     pub fn update_settings(&self, settings: &AppSettings) -> Result<(), String> {
+        let settings = settings.clone().sanitized();
         *self.settings.lock().unwrap() = settings.clone();
-        self.storage.update_settings(settings).map_err(|e| e.to_string())
+        self.storage.update_settings(&settings).map_err(|e| e.to_string())
     }
 
     /// Runs data retention cleanup using the configured retention window.
@@ -570,7 +590,7 @@ fn capture_loop(
                 {
                     let mut pkts = packets.lock().unwrap();
                     let max = settings.lock().unwrap().max_packets_in_memory as usize;
-                    if pkts.len() >= max {
+                    if max > 0 && pkts.len() >= max {
                         pkts.remove(0);
                     }
                     pkts.push(packet.clone());
@@ -652,7 +672,7 @@ fn mock_loop(
         {
             let mut pkts = packets.lock().unwrap();
             let max = settings.lock().unwrap().max_packets_in_memory as usize;
-            if pkts.len() >= max {
+            if max > 0 && pkts.len() >= max {
                 pkts.remove(0);
             }
             pkts.push(packet.clone());

@@ -350,8 +350,6 @@ export interface Statistics {
   alerts: AlertStats;
   captureDuration: number;
   droppedPackets: number;
-  interfaceStats?: InterfaceStatistics;
-  systemStats?: SystemStatistics;
 }
 
 export interface ProtocolStats {
@@ -378,24 +376,6 @@ export interface AlertStats {
   medium: number;
   low: number;
   info: number;
-}
-
-export interface InterfaceStatistics {
-  packetsReceived: number;
-  packetsSent: number;
-  bytesReceived: number;
-  bytesSent: number;
-  errorsReceived: number;
-  errorsSent: number;
-  droppedReceived: number;
-  droppedSent: number;
-}
-
-export interface SystemStatistics {
-  cpuUsage: number;
-  memoryUsage: number;
-  memoryTotal: number;
-  diskUsage: number;
 }
 
 export interface TauriCommandResult<T> {

@@ -34,6 +34,27 @@ pub fn run() {
             // a missing app-data directory would silently lose every capture.
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
+            // Captures are sensitive; keep the directory owner-only.
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(
+                    &data_dir,
+                    std::fs::Permissions::from_mode(0o700),
+                );
+            }
+            // Logs record the paths of imported and exported files; keep the
+            // directory owner-only as well.
+            let log_dir = app.path().app_log_dir()?;
+            std::fs::create_dir_all(&log_dir)?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(
+                    &log_dir,
+                    std::fs::Permissions::from_mode(0o700),
+                );
+            }
             let db_path = data_dir.join("aegiscapture.db");
             let db_path = db_path
                 .to_str()

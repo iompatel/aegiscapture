@@ -5,7 +5,7 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, CartesianGrid,
 } from 'recharts';
 import {
-  Activity, ArrowRight, AlertTriangle, Cpu, MemoryStick,
+  Activity, ArrowRight, ArrowLeftRight, AlertTriangle, Search,
   Radio, Clock, Network, Server, Globe, Zap, AlertCircle,
 } from 'lucide-react';
 import { useCaptureStore } from '@/stores/capture-store';
@@ -21,6 +21,7 @@ const CHART_COLORS = ['#0A84FF', '#30D158', '#FFD60A', '#FF453A', '#BF5AF2', '#6
 export function Dashboard() {
   const isActive = useCaptureStore((s) => s.isActive);
   const isPaused = useCaptureStore((s) => s.isPaused);
+  const isMock = useCaptureStore((s) => s.isMock);
   const packets = useCaptureStore((s) => s.packets);
   const alerts = useCaptureStore((s) => s.alerts);
   const selectedInterface = useCaptureStore((s) => s.selectedInterface);
@@ -59,6 +60,7 @@ export function Dashboard() {
     droppedPackets: 0,
   };
   const activeAlerts = alerts.length;
+  const criticalAlerts = alerts.filter((a) => a.severity === 'critical').length;
 
   return (
     <div className="page-container">
@@ -71,14 +73,20 @@ export function Dashboard() {
             icon={Radio}
             label="Capture Status"
             value={isActive ? (isPaused ? 'Paused' : 'Active') : 'Idle'}
-            subvalue="Live Capture"
+            subvalue={
+              isActive
+                ? isMock
+                  ? 'Simulated traffic'
+                  : selectedInterface?.displayName ?? 'Live traffic'
+                : 'No active capture'
+            }
             color={isActive && !isPaused ? 'success' : 'neutral'}
             delay={0}
           />
           <StatCard
             icon={Activity}
             label="Packet Rate"
-            value={formatPacketsPerSecond(stats.packetsPerSecond)}
+            value={isActive ? formatPacketsPerSecond(stats.packetsPerSecond) : '—'}
             subvalue={`${stats.totalPackets.toLocaleString()} total`}
             color="info"
             delay={0.05}
@@ -86,7 +94,7 @@ export function Dashboard() {
           <StatCard
             icon={Zap}
             label="Bandwidth"
-            value={formatBitsPerSecond(stats.bytesPerSecond * 8)}
+            value={isActive ? formatBitsPerSecond(stats.bytesPerSecond * 8) : '—'}
             subvalue={`${formatBytes(stats.totalBytes)} transferred`}
             color="info"
             delay={0.1}
@@ -95,18 +103,18 @@ export function Dashboard() {
             icon={AlertTriangle}
             label="Active Alerts"
             value={activeAlerts.toString()}
-            subvalue={`${stats.alerts.critical} critical`}
-            color={stats.alerts.critical > 0 ? 'critical' : 'neutral'}
+            subvalue={`${criticalAlerts} critical`}
+            color={criticalAlerts > 0 ? 'critical' : 'neutral'}
             delay={0.15}
           />
         </div>
 
         {/* Interface & System Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <StatBadge icon={Network} label="Interface" value={selectedInterface?.displayName ?? 'Not selected'} subvalue={selectedInterface?.addresses[0]?.ip ?? 'N/A'} delay={0.15} />
-          <StatBadge icon={Cpu} label="CPU Usage" value={stats.systemStats ? `${stats.systemStats.cpuUsage.toFixed(1)}%` : '—'} subvalue="System" delay={0.2} />
-          <StatBadge icon={MemoryStick} label="Memory" value={stats.systemStats ? `${stats.systemStats.memoryUsage.toFixed(1)}%` : '—'} subvalue={stats.systemStats ? `${stats.systemStats.memoryTotal} MB` : 'N/A'} delay={0.25} />
-          <StatBadge icon={Clock} label="Duration" value={formatDuration(stats.captureDuration)} subvalue={`${stats.droppedPackets} dropped`} delay={0.3} />
+          <StatBadge icon={Network} label="Interface" value={isMock ? 'Simulated' : selectedInterface?.displayName ?? 'Not selected'} subvalue={isMock ? 'Mock Mode' : selectedInterface?.addresses[0]?.ip ?? 'N/A'} delay={0.15} />
+          <StatBadge icon={ArrowLeftRight} label="Active Connections" value={stats.activeConnections.toLocaleString()} subvalue="Unique flows" delay={0.2} />
+          <StatBadge icon={Search} label="DNS Queries" value={stats.dnsQueries.toLocaleString()} subvalue="This capture" delay={0.25} />
+          <StatBadge icon={Clock} label="Duration" value={stats.captureDuration > 0 ? formatDuration(stats.captureDuration * 1000) : '—'} subvalue={`${stats.droppedPackets} dropped`} delay={0.3} />
         </div>
 
         {/* Charts Row */}
@@ -140,7 +148,7 @@ function DashboardHeader({ isActive, isPaused }: { isActive: boolean; isPaused: 
     >
       <div>
         <h1 className="text-3xl font-bold text-text-primary tracking-tight">Dashboard</h1>
-        <p className="text-text-secondary mt-1">Real-time network intelligence overview</p>
+        <p className="text-text-secondary mt-1">Capture and alert overview</p>
       </div>
       <div className="flex items-center gap-2">
         <Badge variant={isActive && !isPaused ? 'success' : 'neutral'}>

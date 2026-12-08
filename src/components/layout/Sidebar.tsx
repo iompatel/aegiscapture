@@ -92,7 +92,7 @@ export function Sidebar() {
               {isActive ? (isPaused ? 'Paused' : 'Capturing') : 'Idle'}
             </p>
             <p className="text-[10px] truncate" style={{ color: 'var(--color-text-tertiary)' }}>
-              Live Capture • {packetCount.toLocaleString()} pkts
+              {isActive ? 'Live Capture' : 'Loaded'} • {packetCount.toLocaleString()} pkts
             </p>
           </div>
         </div>
@@ -167,15 +167,15 @@ export function Sidebar() {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span style={{ color: 'var(--color-text-tertiary)' }}>CPU</span>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>Packets</span>
               <span className="font-mono" style={{ color: 'var(--color-success)' }}>
-                {statistics?.systemStats ? `${statistics.systemStats.cpuUsage.toFixed(1)}%` : '—'}
+                {packetCount.toLocaleString()}
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px]">
-              <span style={{ color: 'var(--color-text-tertiary)' }}>Memory</span>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>Alerts</span>
               <span className="font-mono" style={{ color: 'var(--color-success)' }}>
-                {statistics?.systemStats ? `${statistics.systemStats.memoryUsage.toFixed(1)}%` : '—'}
+                {alerts.length.toLocaleString()}
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px]">

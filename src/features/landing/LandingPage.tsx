@@ -9,13 +9,12 @@ import { Button } from '@/components/ui/button';
 
 export function LandingPage() {
   const setCurrentPage = useUIStore((s) => s.setCurrentPage);
-  const setShowAuthorizationDialog = useUIStore((s) => s.setShowAuthorizationDialog);
 
-  const handleLaunch = () => setShowAuthorizationDialog(true);
+  const handleLaunch = () => setCurrentPage('dashboard');
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--color-bg)' }}>
-      <NavBar onLaunch={handleLaunch} onExplore={() => setCurrentPage('dashboard')} />
+      <NavBar onLaunch={handleLaunch} />
       <Hero onLaunch={handleLaunch} />
       <Features />
       <Architecture />
@@ -26,20 +25,14 @@ export function LandingPage() {
 }
 
 /* ===== Sticky Glass Navigation ===== */
-function NavBar({ onLaunch, onExplore }: { onLaunch: () => void; onExplore: () => void }) {
+function NavBar({ onLaunch }: { onLaunch: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 20));
 
   return (
     <motion.nav
-      className="fixed top-0 left-0 right-0 z-50"
-      animate={{
-        backgroundColor: scrolled ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0)',
-        backdropFilter: scrolled ? 'blur(20px) saturate(180%)' : 'blur(0px)',
-        borderBottom: scrolled ? '1px solid rgba(0,0,0,0.06)' : '1px solid rgba(0,0,0,0)',
-      }}
-      transition={{ duration: 0.3 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${scrolled ? 'landing-nav-scrolled' : ''}`}
     >
       <div className="max-w-[1280px] mx-auto px-6 h-12 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -54,24 +47,26 @@ function NavBar({ onLaunch, onExplore }: { onLaunch: () => void; onExplore: () =
           </span>
         </div>
         <div className="flex items-center gap-1">
-          {['Features', 'Architecture', 'Privacy'].map((item) => (
+          {[
+            { label: 'Features', target: 'features' },
+            { label: 'Architecture', target: 'architecture' },
+            { label: 'Privacy', target: 'privacy' },
+          ].map((item) => (
             <button
-              key={item}
+              key={item.label}
+              onClick={() => document.getElementById(item.target)?.scrollIntoView({ behavior: 'smooth' })}
               className="px-3 py-1.5 text-sm rounded-full transition-colors"
               style={{ color: 'var(--color-text-secondary)' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--color-text-primary)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--color-text-secondary)'; }}
             >
-              {item}
+              {item.label}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={onExplore} className="text-sm font-medium px-4 py-1.5 rounded-full transition-colors" style={{ color: 'var(--color-text-secondary)' }}>
-            Explore
-          </button>
           <Button variant="primary" size="sm" onClick={onLaunch}>
-            Launch
+            Open Dashboard
             <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -115,7 +110,7 @@ function Hero({ onLaunch }: { onLaunch: () => void }) {
             }}
           >
             <Shield className="w-3.5 h-3.5" strokeWidth={2} />
-            Privacy-First Network Intelligence
+            Runs entirely on your machine
           </span>
         </motion.div>
 
@@ -126,9 +121,9 @@ function Hero({ onLaunch }: { onLaunch: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          See Your Network.
+          See what your network
           <br />
-          Understand Every Signal.
+          is actually doing.
         </motion.h1>
 
         <motion.p
@@ -138,8 +133,8 @@ function Hero({ onLaunch }: { onLaunch: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          AegisCapture brings premium-grade network packet capture and analysis to your desktop.
-          Monitor, inspect, and understand every signal — with complete privacy and zero cloud dependency.
+          Capture live traffic or import a PCAP file. Inspect packets, follow streams, and review
+          rule-based alerts. Everything stays in a local database on your machine.
         </motion.p>
 
         <motion.div
@@ -149,7 +144,7 @@ function Hero({ onLaunch }: { onLaunch: () => void }) {
           transition={{ duration: 0.6, delay: 0.3 }}
         >
           <Button variant="primary" size="lg" onClick={onLaunch} className="group">
-            Launch Dashboard
+            Open Dashboard
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Button>
         </motion.div>
@@ -194,14 +189,14 @@ function Hero({ onLaunch }: { onLaunch: () => void }) {
 /* ===== Features Section ===== */
 function Features() {
   const features = [
-    { icon: Radio, title: 'Capture', description: 'Authorize and capture live traffic from any selected local interface with BPF-style filters.', color: '#0071E3' },
-    { icon: Eye, title: 'Inspect', description: 'Deep-dive into packets with decoded layers, hex view, ASCII view, and analyst notes.', color: '#34C759' },
-    { icon: Brain, title: 'Intelligence', description: 'Transparent, local rule-based alerts detect anomalies and security concerns.', color: '#FF9F0A' },
-    { icon: Lock, title: 'Privacy-First', description: 'All data stays local. No cloud uploads. Sensitive payloads redacted by default.', color: '#5856D6' },
+    { icon: Radio, title: 'Capture', description: 'Capture live traffic from a local interface, with BPF filters to narrow it down.', color: '#0071E3' },
+    { icon: Eye, title: 'Inspect', description: 'Open a packet to see its decoded layers, hex and ASCII views, and your notes.', color: '#34C759' },
+    { icon: Brain, title: 'Intelligence', description: 'Seven local rules flag plaintext protocols, unusual ports, failed connections, and similar patterns.', color: '#FF9F0A' },
+    { icon: Lock, title: 'Privacy', description: 'Captures stay in a local database. CSV and JSON exports redact sensitive fields by default.', color: '#5856D6' },
   ];
 
   return (
-    <section className="py-32 px-6" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
+    <section id="features" className="py-32 px-6 scroll-mt-20" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
       <div className="max-w-[1280px] mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -211,10 +206,10 @@ function Features() {
           className="text-center mb-16"
         >
           <h2 className="text-h1 font-display mb-4" style={{ color: 'var(--color-text-primary)' }}>
-            Everything you need to understand your network
+            What it does
           </h2>
           <p className="text-body max-w-2xl mx-auto" style={{ color: 'var(--color-text-secondary)' }}>
-            From raw packet capture to intelligent security analysis — all in one beautiful, privacy-respecting desktop app.
+            The workflow runs on your machine, from capture to export.
           </p>
         </motion.div>
 
@@ -259,14 +254,14 @@ function Features() {
 /* ===== Architecture Section ===== */
 function Architecture() {
   const layers = [
-    { icon: Terminal, title: 'Frontend', tech: 'React + TypeScript + Vite', desc: 'Beautiful, accessible UI with Tailwind and Framer Motion animations.' },
-    { icon: Cpu, title: 'Backend', tech: 'Rust + Tauri v2', desc: 'High-performance packet capture using pcap & etherparse with async pipeline.' },
-    { icon: Database, title: 'Storage', tech: 'Local SQLite', desc: 'Sessions, bookmarks, notes, and alerts stored locally with configurable retention.' },
-    { icon: Activity, title: 'Intelligence', tech: 'Rule-Based Engine', desc: 'Local pattern matching detects anomalies without sending data anywhere.' },
+    { icon: Terminal, title: 'Frontend', tech: 'React + TypeScript + Vite', desc: 'React UI with Tailwind styles and Framer Motion transitions.' },
+    { icon: Cpu, title: 'Backend', tech: 'Rust + Tauri v2', desc: 'Packet capture with pcap, decoding with etherparse, on a Tauri v2 host.' },
+    { icon: Database, title: 'Storage', tech: 'Local SQLite', desc: 'Sessions, bookmarks, notes, and alerts in a local SQLite database with configurable retention.' },
+    { icon: Activity, title: 'Alerts', tech: 'Rule-based engine', desc: 'Rule-based checks run locally; no data leaves the app.' },
   ];
 
   return (
-    <section className="py-32 px-6" style={{ backgroundColor: 'var(--color-bg)' }}>
+    <section id="architecture" className="py-32 px-6 scroll-mt-20" style={{ backgroundColor: 'var(--color-bg)' }}>
       <div className="max-w-[1280px] mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -283,10 +278,10 @@ function Architecture() {
             Architecture
           </span>
           <h2 className="text-h1 font-display mb-4" style={{ color: 'var(--color-text-primary)' }}>
-            Built on a modern, secure stack
+            How it's built
           </h2>
           <p className="text-body max-w-2xl mx-auto" style={{ color: 'var(--color-text-secondary)' }}>
-            A modular architecture that keeps your data local while delivering premium-grade performance.
+            A React webview over a Rust core, with SQLite for storage. No server involved.
           </p>
         </motion.div>
 
@@ -353,13 +348,13 @@ function CTA({ onLaunch }: { onLaunch: () => void }) {
           <Zap className="w-8 h-8" style={{ color: 'var(--color-accent)' }} strokeWidth={1.5} />
         </div>
         <h2 className="text-h1 font-display mb-4" style={{ color: 'var(--color-text-primary)' }}>
-          Ready to see your network?
+          Try it
         </h2>
         <p className="text-body max-w-xl mx-auto mb-8" style={{ color: 'var(--color-text-secondary)' }}>
-          Launch AegisCapture and start capturing, inspecting, and understanding every signal — right now, on your own device.
+          Start a live capture, import a PCAP file, or try Mock Mode, which needs no capture privileges.
         </p>
         <Button variant="primary" size="lg" onClick={onLaunch} className="group">
-          Launch Dashboard
+          Open Dashboard
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
         </Button>
       </motion.div>
@@ -383,20 +378,20 @@ function Footer({ onLaunch }: { onLaunch: () => void }) {
               </div>
               <div>
                 <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>AegisCapture</h3>
-                <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Advanced Network Capturing Tool</p>
+                <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Local packet capture</p>
               </div>
             </div>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-              Local-first network intelligence for security analysts. Built with privacy at its core.
+              A local packet capture and analysis tool for macOS, Linux, and Windows.
             </p>
           </div>
-          <div>
-            <h4 className="font-semibold mb-3" style={{ color: 'var(--color-text-primary)' }}>Privacy First</h4>
+          <div id="privacy" className="scroll-mt-20">
+            <h4 className="font-semibold mb-3" style={{ color: 'var(--color-text-primary)' }}>Privacy</h4>
             <ul className="space-y-2 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               {[
-                { icon: Lock, text: '100% local data storage' },
-                { icon: Shield, text: 'No cloud uploads, ever' },
-                { icon: Eye, text: 'Default payload redaction' },
+                { icon: Lock, text: 'Captures stored locally' },
+                { icon: Shield, text: 'No cloud uploads' },
+                { icon: Eye, text: 'Redaction on by default' },
               ].map((item, i) => {
                 const Icon = item.icon;
                 return (
@@ -411,16 +406,16 @@ function Footer({ onLaunch }: { onLaunch: () => void }) {
           <div>
             <h4 className="font-semibold mb-3" style={{ color: 'var(--color-text-primary)' }}>Get Started</h4>
             <p className="text-sm mb-4" style={{ color: 'var(--color-text-secondary)' }}>
-              Launch the dashboard and start exploring your network traffic in seconds.
+              Open the dashboard to start a capture or import a file.
             </p>
             <Button variant="secondary" size="sm" onClick={onLaunch}>
-              Launch Now
+              Open Dashboard
             </Button>
           </div>
         </div>
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid var(--color-border-subtle)' }}>
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-            © 2026 AegisCapture. Built for authorized, ethical network analysis only.
+            © 2026 AegisCapture. Use only on networks you own or are authorized to monitor.
           </p>
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
             Tauri v2 • Rust • React • TypeScript

@@ -30,13 +30,18 @@ function App() {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
-    } else if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) root.classList.add('dark');
-      else root.classList.remove('dark');
+      return;
     }
+    if (theme === 'light') {
+      root.classList.remove('dark');
+      return;
+    }
+    // "System" should follow the OS when the user changes appearance.
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => root.classList.toggle('dark', media.matches);
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
   }, [theme]);
 
   useEffect(() => {

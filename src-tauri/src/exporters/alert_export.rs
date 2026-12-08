@@ -1,5 +1,6 @@
 use csv::Writer;
 use crate::models::*;
+use crate::exporters::neutralize_csv_formula;
 use tracing::info;
 
 /// Exports alerts as CSV with the same escaping rules as the packet exporter.
@@ -16,12 +17,12 @@ pub fn export_alerts_to_csv(alerts: &[Alert]) -> Result<Vec<u8>, Box<dyn std::er
             wtr.write_record(&[
                 alert.timestamp.to_rfc3339(),
                 alert.severity.to_string(),
-                alert.rule_name.clone(),
-                alert.title.clone(),
-                alert.description.clone(),
-                alert.source_ip.clone().unwrap_or_default(),
-                alert.destination_ip.clone().unwrap_or_default(),
-                alert.protocol.clone().unwrap_or_default(),
+                neutralize_csv_formula(&alert.rule_name),
+                neutralize_csv_formula(&alert.title),
+                neutralize_csv_formula(&alert.description),
+                neutralize_csv_formula(alert.source_ip.as_deref().unwrap_or_default()),
+                neutralize_csv_formula(alert.destination_ip.as_deref().unwrap_or_default()),
+                neutralize_csv_formula(alert.protocol.as_deref().unwrap_or_default()),
             ])?;
         }
         wtr.flush()?;

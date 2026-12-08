@@ -31,6 +31,7 @@ export function SessionsPage() {
   const [isReportLoading, setIsReportLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState<CaptureSession | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export function SessionsPage() {
   };
 
   const handleDelete = async (session: CaptureSession) => {
+    setSessionToDelete(null);
     try {
       await deleteSession(session.id);
       setNotice(`Deleted session "${session.name}"`);
@@ -217,7 +219,7 @@ export function SessionsPage() {
                 onReport={() => handleReport(session)}
                 onExport={() => handleExport(session)}
                 onPcap={() => handlePcap(session)}
-                onDelete={() => handleDelete(session)}
+                onDelete={() => setSessionToDelete(session)}
               />
             ))}
           </div>
@@ -260,6 +262,31 @@ export function SessionsPage() {
               Print
             </Button>
           </div>
+        </div>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <Dialog
+        open={sessionToDelete !== null}
+        onClose={() => setSessionToDelete(null)}
+        title="Delete session?"
+        description={sessionToDelete?.name}
+      >
+        <p className="text-sm text-text-secondary">
+          This permanently deletes the session and its packets, alerts, bookmarks and notes.
+        </p>
+        <div className="flex gap-3 pt-5">
+          <Button variant="secondary" onClick={() => setSessionToDelete(null)} className="flex-1">
+            Cancel
+          </Button>
+          <Button
+            variant="danger"
+            className="flex-1"
+            onClick={() => sessionToDelete && handleDelete(sessionToDelete)}
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete
+          </Button>
         </div>
       </Dialog>
     </div>

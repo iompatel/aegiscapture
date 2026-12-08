@@ -183,7 +183,7 @@ export function IntelligencePage() {
         <motion.div className="flex items-center justify-between mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
           <div>
             <h1 className="text-3xl font-bold text-text-primary tracking-tight">Intelligence</h1>
-            <p className="text-text-secondary mt-1">Local rule-based security alerts and analysis</p>
+            <p className="text-text-secondary mt-1">Rule-based alerts from your captured traffic</p>
           </div>
           <div className="flex items-center gap-2">
             <Button

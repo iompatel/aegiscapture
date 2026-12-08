@@ -167,7 +167,7 @@ export function LiveCapture() {
               >
                 <Network className="w-4 h-4 text-text-tertiary" />
                 <span className="flex-1 text-left truncate">
-                  {selectedInterface ? selectedInterface.displayName : 'Select interface'}
+                  {simulateMode ? 'Simulated traffic' : selectedInterface ? selectedInterface.displayName : 'Select interface'}
                 </span>
                 <ChevronDown className="w-4 h-4 text-text-tertiary" />
               </button>
@@ -213,7 +213,8 @@ export function LiveCapture() {
                 type="text"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                placeholder="BPF filter (e.g., tcp, udp, port 443, host 192.168.1.10)"
+                placeholder="BPF filter (e.g., tcp, port 443)"
+                aria-label="BPF filter"
                 className="input-field pl-10"
                 disabled={isActive || simulateMode}
               />

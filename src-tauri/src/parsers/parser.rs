@@ -113,13 +113,35 @@ pub fn parse_packet(raw_data: &[u8]) -> ParsedLayers {
                         }
                         1
                             if !ip_payload.is_empty() => {
+                                let type_code = ip_payload[0];
+                                let code = *ip_payload.get(1).unwrap_or(&0);
+                                // Only echo request/reply carry an identifier and sequence.
+                                let echo = type_code == 0 || type_code == 8;
+                                let (checksum, identifier, sequence_number) =
+                                    if echo && ip_payload.len() >= 8 {
+                                        (
+                                            u16::from_be_bytes([ip_payload[2], ip_payload[3]]),
+                                            u16::from_be_bytes([ip_payload[4], ip_payload[5]]),
+                                            u16::from_be_bytes([ip_payload[6], ip_payload[7]]),
+                                        )
+                                    } else {
+                                        (0, 0, 0)
+                                    };
                                 icmp_layer = Some(IcmpLayer {
-                                    type_code: ip_payload[0],
-                                    code: if ip_payload.len() > 1 { ip_payload[1] } else { 0 },
-                                    type_name: "Echo Request".into(),
-                                    checksum: 0,
-                                    identifier: 0,
-                                    sequence_number: 1,
+                                    type_code,
+                                    code,
+                                    type_name: match type_code {
+                                        0 => "Echo Reply",
+                                        3 => "Destination Unreachable",
+                                        5 => "Redirect",
+                                        8 => "Echo Request",
+                                        11 => "Time Exceeded",
+                                        12 => "Parameter Problem",
+                                        _ => "ICMP",
+                                    }.into(),
+                                    checksum,
+                                    identifier,
+                                    sequence_number,
                                 });
                             }
                         _ => {}
@@ -237,19 +259,22 @@ fn parse_dns(data: &[u8]) -> Option<DnsLayer> {
     let mut questions: Vec<DnsQuestion> = Vec::new();
     let mut offset = 12;
 
-    for _ in 0..qdcount {
+    for _ in 0..qdcount.min(16) {
         if let Some((name, new_offset)) = parse_dns_name(data, offset) {
-            if new_offset + 4 <= data.len() {
-                let type_code = u16::from_be_bytes([data[new_offset], data[new_offset + 1]]);
-                let class = u16::from_be_bytes([data[new_offset + 2], data[new_offset + 3]]);
-                questions.push(DnsQuestion {
-                    name,
-                    type_code,
-                    type_name: dns_type_name(type_code).into(),
-                    class,
-                });
-                offset = new_offset + 4;
+            // Stop on a malformed record instead of rescanning the same bytes
+            // for every declared question (quadratic work on a crafted packet).
+            if new_offset <= offset || new_offset + 4 > data.len() {
+                break;
             }
+            let type_code = u16::from_be_bytes([data[new_offset], data[new_offset + 1]]);
+            let class = u16::from_be_bytes([data[new_offset + 2], data[new_offset + 3]]);
+            questions.push(DnsQuestion {
+                name,
+                type_code,
+                type_name: dns_type_name(type_code).into(),
+                class,
+            });
+            offset = new_offset + 4;
         }
     }
 
@@ -286,6 +311,9 @@ fn parse_dns_name(data: &[u8], mut offset: usize) -> Option<(String, usize)> {
         }
         offset += 1;
         if offset + len > data.len() { break; }
+        // DNS names are limited to 255 bytes; stop rather than growing one
+        // unbounded from a malformed packet.
+        if name.len() + len + 1 > 255 { break; }
         if !name.is_empty() { name.push('.'); }
         name.push_str(&String::from_utf8_lossy(&data[offset..offset + len]));
         offset += len;
@@ -309,5 +337,38 @@ fn dns_type_name(type_code: u16) -> &'static str {
         99 => "SPF",
         257 => "CAA",
         _ => "UNKNOWN",
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dns_header(qdcount: u16) -> Vec<u8> {
+        let mut data = vec![0u8; 12];
+        data[4..6].copy_from_slice(&qdcount.to_be_bytes());
+        data
+    }
+
+    #[test]
+    fn dns_questions_are_capped() {
+        let mut data = dns_header(32);
+        for _ in 0..32 {
+            // "a." type A, class IN
+            data.extend([1, b'a', 0, 0, 1, 0, 1]);
+        }
+        let dns = parse_dns(&data).expect("valid header");
+        assert_eq!(dns.questions.len(), 16);
+        assert_eq!(dns.questions[0].name, "a");
+    }
+
+    #[test]
+    fn malformed_dns_question_does_not_rescan() {
+        let mut data = dns_header(u16::MAX);
+        for _ in 0..20 {
+            data.push(63);
+            data.extend([b'a'; 63]);
+        }
+        let dns = parse_dns(&data).expect("valid header");
+        assert!(dns.questions.is_empty());
     }
 }

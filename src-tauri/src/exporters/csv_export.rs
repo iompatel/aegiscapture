@@ -1,6 +1,7 @@
 use csv::Writer;
 use crate::models::*;
 use crate::exporters::redaction::redact_sensitive_data;
+use crate::exporters::neutralize_csv_formula;
 use tracing::info;
 
 pub fn export_to_csv(packets: &[Packet], redact: bool) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
@@ -32,13 +33,13 @@ pub fn export_to_csv(packets: &[Packet], redact: bool) -> Result<Vec<u8>, Box<dy
             wtr.write_record(&[
                 packet.number.to_string(),
                 packet.timestamp.to_string(),
-                source_ip,
-                destination_ip,
+                neutralize_csv_formula(&source_ip),
+                neutralize_csv_formula(&destination_ip),
                 packet.get_protocol(),
                 packet.length.to_string(),
                 source_port,
                 destination_port,
-                info,
+                neutralize_csv_formula(&info),
                 format!("{:?}", packet.severity),
             ])?;
         }

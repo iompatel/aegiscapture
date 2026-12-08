@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "AegisCapture - Advanced Network Capturing Tool",
+        "title": "AegisCapture",
         "width": 1440,
         "height": 960,
         "minWidth": 1200,

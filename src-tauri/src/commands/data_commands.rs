@@ -10,6 +10,18 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
+/// Exports can contain credentials and payloads. Create them owner-only
+/// instead of inheriting the default (often world-readable) umask.
+fn write_private_file(path: &Path, data: &[u8]) -> Result<(), String> {
+    fs::write(path, data).map_err(|e| format!("Failed to write file: {}", e))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn get_packets(
     state: State<'_, CaptureService>,
@@ -17,7 +29,7 @@ pub async fn get_packets(
     offset: usize,
     limit: usize,
 ) -> Result<Vec<Packet>, String> {
-    Ok(state.get_packets(&session_id, offset, limit))
+    Ok(state.get_packets(&session_id, offset, limit.min(1_000_000)))
 }
 
 #[tauri::command]
@@ -182,7 +194,7 @@ pub async fn export_data(
         _ => unreachable!(),
     };
 
-    fs::write(path, &data).map_err(|e| format!("Failed to write file: {}", e))?;
+    write_private_file(path, &data)?;
     info!("Exported {} packets as {} to {}", packets.len(), format, output_path);
     Ok(output_path)
 }
@@ -223,7 +235,7 @@ pub async fn export_alerts(
         "json" => export_alerts_to_json(&alerts).map_err(|e| e.to_string())?,
         _ => unreachable!(),
     };
-    fs::write(path, &data).map_err(|e| format!("Failed to write file: {}", e))?;
+    write_private_file(path, &data)?;
     info!("Exported {} alerts as {} to {}", alerts.len(), format, output_path);
     Ok(output_path)
 }
@@ -341,6 +353,7 @@ pub async fn get_settings(state: State<'_, CaptureService>) -> Result<AppSetting
 
 #[tauri::command]
 pub async fn update_settings(state: State<'_, CaptureService>, settings: AppSettings) -> Result<(), String> {
+    let settings = settings.sanitized();
     let retention_changed = state.get_settings().data_retention_days != settings.data_retention_days;
     state.update_settings(&settings)?;
     // Apply a new retention window immediately, without re-scanning on every

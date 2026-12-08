@@ -53,6 +53,21 @@ describe('browser-backend', () => {
     expect(saved.packetCount).toBeGreaterThan(0);
   });
 
+  it('clamps settings to the same bounds as the Rust backend', async () => {
+    const original = await browserApi.getSettings();
+    await browserApi.updateSettings({
+      ...original,
+      dataRetentionDays: 0,
+      maxPacketsInMemory: 0,
+      captureBufferSize: 1,
+    });
+    const clamped = await browserApi.getSettings();
+    expect(clamped.dataRetentionDays).toBe(1);
+    expect(clamped.maxPacketsInMemory).toBe(100);
+    expect(clamped.captureBufferSize).toBe(65_536);
+    await browserApi.updateSettings(original);
+  });
+
   it('generates a text report for a saved session', async () => {
     const session = await browserApi.startMockCapture(500);
     await browserApi.stopMockCapture();

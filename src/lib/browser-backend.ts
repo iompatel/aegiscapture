@@ -673,6 +673,18 @@ const settings: AppSettings = {
   captureBufferSize: 262144,
 };
 
+// Same bounds as AppSettings::sanitized in the Rust backend.
+function sanitizeSettings(next: AppSettings): AppSettings {
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+  return {
+    ...next,
+    dataRetentionDays: clamp(next.dataRetentionDays, 1, 3650),
+    maxPacketsInMemory: clamp(next.maxPacketsInMemory, 100, 1_000_000),
+    captureBufferSize: clamp(next.captureBufferSize, 65_536, 16 * 1024 * 1024),
+  };
+}
+
 // Mirrors the Rust rule defaults; only the rules the demo can trigger are
 // listed, but the full set is returned so the UI looks identical.
 const alertRules: AlertRule[] = [
@@ -718,8 +730,9 @@ function startEngine(session: CaptureSession, packetsPerSecond: number): Capture
   timer = setInterval(() => {
     if (paused || !currentSession) return;
     const packet = nextPacket(currentSession.id, ++packetNumber, currentSession.interfaceName);
+    const cap = settings.maxPacketsInMemory;
     packets.push(packet);
-    if (packets.length > MAX_PACKETS) packets.splice(0, packets.length - MAX_PACKETS);
+    if (packets.length > cap) packets.splice(0, packets.length - cap);
     currentSession.packetCount = packetNumber;
     currentSession.byteCount = packets.reduce((sum, p) => sum + p.length, 0);
     currentSession.duration = Math.max(0, (Date.now() - currentSession.startTime) / 1000);
@@ -998,7 +1011,7 @@ export const browserApi = {
   },
 
   async updateSettings(next: AppSettings): Promise<void> {
-    Object.assign(settings, next);
+    Object.assign(settings, sanitizeSettings(next));
   },
 
   async exportData(

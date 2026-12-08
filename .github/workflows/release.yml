@@ -75,6 +75,6 @@ jobs:
             - **Linux:** install `libpcap0.8` if it is not already present.
 
             Live capture requires elevated privileges on macOS/Linux. See the README for details.
-          releaseDraft: true
+          releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

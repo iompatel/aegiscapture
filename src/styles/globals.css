@@ -364,6 +364,24 @@
   cursor: not-allowed;
 }
 
+/* Native number spinners overlap the value in narrow inputs. */
+.input-field[type='number']::-webkit-outer-spin-button,
+.input-field[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.input-field[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Scrolled landing nav: use the page background so dark mode stays dark. */
+.landing-nav-scrolled {
+  background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
 .label-text {
   color: var(--color-text-secondary);
   font-size: 13px;

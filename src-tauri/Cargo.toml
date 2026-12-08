@@ -1,7 +1,7 @@
 [package]
 name = "aegiscapture"
 version = "0.1.1"
-description = "Advanced Network Capturing Tool - AegisCapture"
+description = "Local network packet capture and analysis"
 authors = ["AegisCapture Team"]
 license = "MIT"
 edition = "2021"

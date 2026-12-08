@@ -48,8 +48,15 @@ records, or unexpected link types.
 - **Bounded PCAP parser.** Each record's length is checked against a 262,144-byte
   maximum before slicing, and against the bytes actually remaining. Truncated
   and oversized records are rejected without allocating. PCAPNG and unknown
-  link types are rejected. End-to-end tests cover real traffic and malformed
-  files.
+  link types are rejected. Imports are capped at 256 MB and must be regular
+  files. End-to-end tests cover real traffic and malformed files.
+- **Bounded DNS parser.** Question count and name length are capped, so a
+  malformed packet cannot make parsing scan the same bytes repeatedly.
+- **Owner-only files.** On Unix the data directory, database, WAL sidecars,
+  exports and logs are `0600`/`0700` rather than inherited from the umask.
+- **Clamped settings.** Retention, in-memory packet cap and capture buffer are
+  bounded on load and on update, so a stale or hostile settings row cannot
+  delete everything or panic the capture thread.
 - **Parameterized SQL everywhere.** No string-built queries; the schema is
   fixed by versioned migrations.
 - **Foreign keys enabled**, so deleting a session cannot leave orphaned packet
@@ -57,6 +64,9 @@ records, or unexpected link types.
 - **Export path validation.** The format is checked against an allow-list, the
   extension must match, and the parent directory must already exist. No path is
   taken from captured data.
+- **Spreadsheet-safe CSV.** Cells beginning with `=`, `+`, `-`, `@`, tab or CR
+  are prefixed, so attacker-controlled DNS names and HTTP hosts cannot execute
+  as formulas when an export is opened in Excel or Sheets.
 - **Minimal capability surface.** The webview gets `dialog` only — no shell, no
   filesystem, no HTTP plugin.
 - **Content Security Policy.** `default-src 'self'`, `script-src 'self'`,

@@ -29,6 +29,10 @@ unencrypted connection that can include HTTP bodies, credentials sent in
 plaintext, DNS queries and file contents. Treat the database as sensitive as
 the traffic you captured.
 
+On Unix, the app creates its data directory with `0700` permissions and the
+database, exports and log directory with `0600`/`0700`, so other local accounts
+cannot read them.
+
 ## What never happens
 
 - No outbound connections. No HTTP client is compiled into the app (no
@@ -70,7 +74,7 @@ Redaction is **on by default** for text exports (CSV and JSON). It replaces:
 | 16-digit card numbers | `[CARD-REDACTED]` |
 | US SSN format | `[SSN-REDACTED]` |
 
-Two honest limits:
+Two limits:
 
 - **PCAP export is raw by design.** A packet capture that rewrote payloads
   would not open correctly in Wireshark. Redact with CSV/JSON, or anonymize the
