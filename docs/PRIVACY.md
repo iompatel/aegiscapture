@@ -12,7 +12,7 @@ machine, and only while you explicitly start a capture.
 | Data | Contents | Location |
 |---|---|---|
 | Database | Sessions, decoded packet metadata, **raw packet bytes**, alerts, bookmarks, notes, settings | OS app-data directory (`aegiscapture.db`, plus `-wal` / `-shm`) |
-| Logs | Startup, migrations, capture start/stop, export and import events. No packet payloads. | OS log directory, 5 MB × 3 files, rotated |
+| Logs | Startup, migrations, capture start/stop, and the file paths you import or export. No packet payloads. | OS log directory, 5 MB × 3 files, rotated |
 | Exports | Only the files you explicitly save through a dialog | Wherever you choose |
 
 Default locations:
@@ -38,8 +38,9 @@ the traffic you captured.
 - No account, licence check, or "phone home" on launch.
 - No packet injection, spoofing, or capture of other machines.
 
-The only Tauri capability granted to the webview is `dialog` (open/save
-dialogs). There is no shell, filesystem or HTTP plugin.
+The only plugin capability granted to the webview is `dialog` (open/save
+dialogs), on top of Tauri's core APIs. There is no shell, filesystem or HTTP
+plugin.
 
 ## Verify it yourself
 
