@@ -95,6 +95,9 @@ src-tauri/capabilities/  Tauri permission scopes
 .github/workflows/       CI and tagged release pipelines
 assets/banner.svg        Animated README banner
 docs/architecture.svg    Full system diagram
+docs/ARCHITECTURE.md     Layers, data flow, schema, threading
+docs/PRIVACY.md          Data handling, redaction, deletion
+SECURITY.md              Threat model and vulnerability reporting
 ```
 
 ## Quick start
