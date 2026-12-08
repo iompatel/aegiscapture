@@ -85,6 +85,8 @@ flowchart LR
 ```
 
 The full architecture diagram is in [`docs/architecture.svg`](docs/architecture.svg).
+For the data flow, storage schema, threading model and trade-offs, see
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```
 src/                     React UI — features, components, stores, Tauri bridge
@@ -169,9 +171,11 @@ AegisCapture **never elevates itself**. Mock Mode needs no privileges; real capt
 ## Privacy and safe use
 
 - **Local only.** Sessions, packets, alerts, and notes live in SQLite under the OS app-data directory. The app does not upload captures and does not include analytics or telemetry.
-- **Redaction is on by default.** Exports mask IPs, emails, credentials, card numbers, and SSNs unless you explicitly disable it.
+- **Redaction is on by default.** CSV and JSON exports mask IPs, emails, credentials, card numbers, and SSNs unless you explicitly disable it. PCAP exports stay raw so they open correctly in Wireshark.
 - **Authorized use only.** Capture traffic only on networks you own or have written permission to monitor. No packet injection, spoofing, credential theft, stealth, or remote capture. You are responsible for local law and policy.
 - **Security reports.** Please use GitHub's private **Security → Report a vulnerability** flow instead of a public issue.
+
+Full details: [`docs/PRIVACY.md`](docs/PRIVACY.md) · threat model and hardening: [`SECURITY.md`](SECURITY.md).
 
 | Data | Location |
 |---|---|
