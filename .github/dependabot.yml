@@ -1,0 +1,22 @@
+version: 2
+
+updates:
+  # Version-update PRs stay off; security updates still run. The one exception
+  # is glib, pinned below 0.20 by Tauri 2.11's GTK 0.18 stack. The advisory is
+  # fixed in 0.20, so Dependabot cannot resolve it and fails the update job.
+  # The alert stays open until Tauri moves to GTK 0.20 and this ignore is
+  # removed.
+  - package-ecosystem: cargo
+    directory: "/src-tauri"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: glib
+        versions: ["< 0.20.0"]
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
